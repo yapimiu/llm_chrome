@@ -1,5 +1,5 @@
 // E2E: настоящий Chrome for Testing с собранным расширением + мок модели и тестовые страницы.
-// Запуск: npm run e2e (сначала собирает dist/chrome-mv3). Только часть сценариев: npm run e2e -- mask,drag
+// Запуск: npm run e2e (сначала собирает extensions/chrome/dist/chrome-mv3). Только часть сценариев: npm run e2e -- mask,drag
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,7 +7,7 @@ import puppeteer from 'puppeteer-core';
 import { events, start } from './server.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const EXT = path.join(root, 'dist/chrome-mv3');
+const EXT = path.join(root, 'extensions/chrome/dist/chrome-mv3');
 const PORT = Number(process.env.PORT ?? 18080);
 const BASE = `http://127.0.0.1:${PORT}`;
 const only = process.argv[2]?.split(',');
@@ -37,7 +37,7 @@ function findChrome() {
 }
 
 if (!fs.existsSync(path.join(EXT, 'manifest.json'))) {
-  console.error('Нет сборки dist/chrome-mv3 — выполните npm run build.');
+  console.error('Нет сборки extensions/chrome/dist/chrome-mv3 — выполните npm run build.');
   process.exit(2);
 }
 

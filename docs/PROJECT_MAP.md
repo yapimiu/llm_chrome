@@ -1,14 +1,14 @@
 # Карта проекта llm_chrome
 
-Актуальное состояние: коммит `fff2724` (оптимизации A–I). План продолжения и ограничения: [CONTINUATION.md](CONTINUATION.md). Измерения: [token-optimization.md](token-optimization.md). Исторический `CLAUDE.md` ошибочно описывает основной журнал как chrome.storage и loop.ts как оркестратор: журнал находится в IndexedDB, оркестратор — runner.ts; loop.ts обнаруживает циклы. Источник истины для контрактов — TypeScript, а не исторические описания агентов в `.claude/agents/`.
+Оптимизации A–I вошли в коммит `fff2724`. План продолжения и ограничения: [CONTINUATION.md](CONTINUATION.md). Измерения: [token-optimization.md](token-optimization.md). Исторический `CLAUDE.md` ошибочно описывает основной журнал как chrome.storage и loop.ts как оркестратор: журнал находится в IndexedDB, оркестратор — runner.ts; loop.ts обнаруживает циклы. Источник истины для контрактов — TypeScript, а не исторические описания агентов в `.claude/agents/`.
 
 ## Назначение и точки входа
 
-Расширение Chrome Manifest V3 на TypeScript, WXT и Preact. Модель управляет реальной вкладкой; доступны локальные и облачные OpenAI-совместимые API и Google Gemini. OpenRouter сейчас используется через общий OpenAI-совместимый профиль, отдельного OpenRouter-адаптера нет.
+Расширение для Chrome (Manifest V3) и Firefox (Manifest V2) на TypeScript, WXT и Preact. Модель управляет реальной вкладкой; доступны локальные и облачные OpenAI-совместимые API и Google Gemini. OpenRouter сейчас используется через общий OpenAI-совместимый профиль, отдельного OpenRouter-адаптера нет.
 
 | Область | Файлы и ответственность |
 | --- | --- |
-| Сборка и разрешения | `package.json`, `wxt.config.ts`, `tsconfig.json`, `vitest.config.ts`. Manifest задаёт `<all_urls>`, storage, sidePanel, scripting, debugger, offscreen, notifications. |
+| Сборка и разрешения | `package.json`, `wxt.shared.ts`, `extensions/chrome/wxt.config.ts`, `extensions/firefox/wxt.config.ts`, `tsconfig.json`, `vitest.config.ts`. Оба манифеста используют `<all_urls>`, storage, scripting и notifications. Chrome также использует sidePanel, debugger и offscreen. |
 | Фоновая оркестрация | `src/entrypoints/background.ts`: сообщения UI, запуск/восстановление агента, зависимости runner, наблюдение и исполнение, журнал, сценарии, очередь, уведомления. |
 | Скрипт страницы | `src/entrypoints/content.ts`: сбор DOM, реестр элементов по snapshotId, обработчики действий, подсветка и наблюдение изменений. |
 | Панель | `src/entrypoints/sidepanel/App.tsx`, `AgentPanel.tsx`, `StepCard.tsx`, `Perception.tsx`, `RunLog.tsx`, `Macros.tsx`, `Queue.tsx`, `SkipPanel.tsx`. |
@@ -83,8 +83,9 @@
 | --- | --- |
 | `npm run compile` | `tsc --noEmit` |
 | `npm test` / `npm run test:watch` | Vitest run / watch |
-| `npm run build` / `npm run dev` | WXT build / dev; build в `dist/chrome-mv3` |
-| `npm run zip` | WXT zip |
+| `npm run build` / `npm run dev` | WXT build / dev; build в `extensions/chrome/dist/chrome-mv3` |
+| `npm run build:firefox` / `npm run dev:firefox` | WXT build / dev для Firefox; build в `extensions/firefox/dist/firefox-mv2` |
+| `npm run zip` / `npm run zip:firefox` | Архивы в `dist/` соответствующего браузера |
 | `npm run e2e` | WXT build и `node e2e/run.mjs` |
 | `npm run mock-llm` | `node e2e/server.mjs` |
 | `npm run chrome:install` | Установка chrome@stable через @puppeteer/browsers в `.cache/chrome`; требует разрешения |

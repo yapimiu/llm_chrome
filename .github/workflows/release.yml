@@ -27,7 +27,7 @@ jobs:
 
       - uses: softprops/action-gh-release@v2
         with:
-          files: dist/*-chrome.zip
+          files: extensions/chrome/dist/*-chrome.zip
           generate_release_notes: true
           body: |
             Готовая сборка расширения. Установка без Node.js:

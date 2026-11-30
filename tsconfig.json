@@ -7,5 +7,5 @@
     "jsx": "react-jsx",
     "jsxImportSource": "preact"
   },
-  "include": ["src", "tests", ".wxt/wxt.d.ts", "wxt.config.ts", "vitest.config.ts"]
+  "include": ["src", "tests", ".wxt/wxt.d.ts", "wxt.config.ts", "extensions/*/wxt.config.ts", "vitest.config.ts"]
 }

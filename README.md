@@ -53,11 +53,11 @@ npm install
 npm run build
 ```
 
-Сборка появится в `dist/chrome-mv3`.
+Сборка появится в `extensions/chrome/dist/chrome-mv3`.
 
 1. Откройте `chrome://extensions`.
 2. Включите **«Режим разработчика»** (переключатель справа вверху).
-3. Нажмите **«Загрузить распакованное расширение»** и выберите папку `dist/chrome-mv3`.
+3. Нажмите **«Загрузить распакованное расширение»** и выберите папку `extensions/chrome/dist/chrome-mv3`.
 4. Откроется страница настроек. Впишите адрес сервера и модель, нажмите **«Проверить соединение»**, затем **«Сохранить»**.
 5. Клик по иконке расширения открывает боковую панель агента.
 
@@ -71,7 +71,7 @@ npm run build:firefox
 ```
 
 1. Откройте `about:debugging#/runtime/this-firefox`.
-2. Нажмите **«Загрузить временное дополнение…»** и выберите `dist/firefox-mv2/manifest.json`.
+2. Нажмите **«Загрузить временное дополнение…»** и выберите `extensions/firefox/dist/firefox-mv2/manifest.json`.
 3. Откроется страница настроек. Впишите адрес сервера и модель, нажмите **«Проверить соединение»**, затем **«Сохранить»**.
 4. Клик по иконке расширения открывает боковую панель агента.
 
@@ -331,15 +331,18 @@ npm run chrome:install  # Chrome for Testing для dev-режима и e2e (о�
 npm run mock-llm        # мок модели и тестовые страницы на 127.0.0.1:18080
 npm run dev             # WXT с автоперезагрузкой в Chrome for Testing
 npm run dev:firefox     # WXT с автоперезагрузкой в Firefox
-npm run build           # сборка в dist/chrome-mv3
-npm run build:firefox   # сборка в dist/firefox-mv2
+npm run build           # сборка в extensions/chrome/dist/chrome-mv3
+npm run build:firefox   # сборка в extensions/firefox/dist/firefox-mv2
 npm test                # юнит-тесты (Vitest)
 npm run e2e             # e2e: настоящий Chrome + расширение + мок модели
 npm run compile         # проверка типов
-npm run zip             # zip для релиза в dist/
+npm run zip             # архив Chrome в extensions/chrome/dist/
+npm run zip:firefox     # архивы Firefox в extensions/firefox/dist/
 ```
 
-**Релиз.** Поднимите `version` в `package.json` и запушьте тег — GitHub Actions ([release.yml](.github/workflows/release.yml)) прогонит тесты, соберёт zip и выложит его в Releases:
+Для прямого запуска WXT с конфигурацией Firefox используйте `npx wxt build --config extensions/firefox/wxt.config.ts`.
+
+**Релиз Chrome.** Поднимите `version` в `package.json` и запушьте тег — GitHub Actions ([release.yml](.github/workflows/release.yml)) прогонит тесты, соберёт zip и выложит его в Releases:
 
 ```bash
 git tag v0.1.0 && git push origin v0.1.0
@@ -348,7 +351,9 @@ git tag v0.1.0 && git push origin v0.1.0
 Стек: TypeScript (строгий), [WXT](https://wxt.dev), Preact для панели и настроек, Vitest + jsdom.
 
 ```
-src/
+extensions/chrome/    — конфигурация и сборки Chrome
+extensions/firefox/   — конфигурация и сборки Firefox
+src/                   — общий код расширений
   entrypoints/
     background.ts      — цикл агента, CDP-сессии, журнал, очередь, восстановление после перезапуска
     content.ts         — сборщик страницы, подсветка, курсор, фреймы, действия в странице
