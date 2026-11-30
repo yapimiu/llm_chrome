@@ -227,7 +227,7 @@ async function launch(settings: Settings, profileId: ProfileId, cfg: RunConfig, 
   await pruneRuns().catch(() => {});
   await pruneDeferred(Date.now()).catch(() => {});
   // CDP подключается при первом клике/вводе; при отказе — DOM-события.
-  const debuggers = settings.agent.useDebugger ? new DebuggerSessions() : null;
+  const debuggers = settings.agent.useDebugger && !import.meta.env.FIREFOX ? new DebuggerSessions() : null;
   const exec: ExecContext = {
     tab,
     cdp: debuggers ? (tabId) => debuggers.driverFor(tabId) : undefined,
@@ -336,7 +336,7 @@ async function startSkip(windowId: number): Promise<void> {
   /** Один проход пролистывания (новый Skipper каждый раз: счётчики страницы — заново). */
   const skip = async (): Promise<SkipState> => {
     const s = await loadSettings();
-    const debuggers = s.agent.useDebugger ? new DebuggerSessions() : null;
+    const debuggers = s.agent.useDebugger && !import.meta.env.FIREFOX ? new DebuggerSessions() : null;
     const exec: ExecContext = {
       tab,
       cdp: debuggers ? (tabId) => debuggers.driverFor(tabId) : undefined,
@@ -463,7 +463,7 @@ async function startReplay(id: string, windowId: number): Promise<void> {
     await browser.tabs.update(tab.tabId, { url: start });
     await waitForTabLoad(tab.tabId);
   }
-  const debuggers = s.agent.useDebugger ? new DebuggerSessions() : null;
+  const debuggers = s.agent.useDebugger && !import.meta.env.FIREFOX ? new DebuggerSessions() : null;
   const exec: ExecContext = {
     tab,
     cdp: debuggers ? (tabId) => debuggers.driverFor(tabId) : undefined,
@@ -757,10 +757,12 @@ async function handle(msg: BackgroundRequest): Promise<Result<unknown>> {
 }
 
 export default defineBackground(() => {
-  // Клик по иконке расширения открывает side panel.
-  browser.sidePanel
-    .setPanelBehavior({ openPanelOnActionClick: true })
-    .catch((err: unknown) => console.error('sidePanel.setPanelBehavior failed', err));
+  // В Firefox sidebar_action сама открывается кликом по иконке расширения.
+  if (!import.meta.env.FIREFOX) {
+    browser.sidePanel
+      .setPanelBehavior({ openPanelOnActionClick: true })
+      .catch((err: unknown) => console.error('sidePanel.setPanelBehavior failed', err));
+  }
 
   browser.runtime.onInstalled.addListener(({ reason }) => {
     if (reason === 'install') {
@@ -780,7 +782,12 @@ export default defineBackground(() => {
     const { tabId, windowId } = current.tab;
     void browser.windows.update(windowId, { focused: true }).catch(() => {});
     void browser.tabs.update(tabId, { active: true }).catch(() => {});
-    void browser.sidePanel.open({ windowId }).catch(() => {});
+    if (import.meta.env.FIREFOX) {
+      const firefox = browser as unknown as { sidebarAction: { open(): Promise<void> } };
+      void firefox.sidebarAction.open().catch(() => {});
+    } else {
+      void browser.sidePanel.open({ windowId }).catch(() => {});
+    }
   });
 
   browser.runtime.onMessage.addListener((msg: unknown, _sender, sendResponse) => {

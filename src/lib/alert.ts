@@ -1,5 +1,6 @@
 import { browser } from '#imports';
 import type { OffscreenRequest } from './alert-messages';
+import { beep } from './beep';
 
 /**
  * Сигнал человеку: звук (через offscreen-документ — service worker сам звук играть не может)
@@ -27,6 +28,8 @@ async function ensureOffscreen(): Promise<void> {
 }
 
 export async function playBeep(): Promise<void> {
+  // Фоновая страница Firefox MV2 может использовать Web Audio напрямую.
+  if (import.meta.env.FIREFOX) return beep();
   await ensureOffscreen();
   const res = (await browser.runtime.sendMessage({ type: 'offscreen:beep' } satisfies OffscreenRequest)) as { ok: boolean; error?: string } | undefined;
   if (res && !res.ok) throw new Error(res.error ?? 'не удалось воспроизвести звук');

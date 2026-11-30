@@ -344,12 +344,14 @@ export function App() {
           />
         </div>
         <div class="row" style={{ gap: '16px' }}>
-          <CheckField
-            label="Читать каждую страницу целиком"
-            hint="Перед выбором действия страница медленно листается до конца, как у человека: лёгкий текст 10–20 с на 1000 символов, код и селекторы 60–90 с, со случайными остановками. Нужен отладчик. Каждый адрес читается один раз за запуск"
-            checked={settings.agent.autoRead}
-            onChange={(v) => setAgent('autoRead', v)}
-          />
+          {!import.meta.env.FIREFOX && (
+            <CheckField
+              label="Читать каждую страницу целиком"
+              hint="Перед выбором действия страница медленно листается до конца, как у человека: лёгкий текст 10–20 с на 1000 символов, код и селекторы 60–90 с, со случайными остановками. Нужен отладчик. Каждый адрес читается один раз за запуск"
+              checked={settings.agent.autoRead}
+              onChange={(v) => setAgent('autoRead', v)}
+            />
+          )}
           <NumberField
             label="Автосброс контекста при заполнении, % (0 — выкл)"
             value={settings.agent.contextResetPercent}
@@ -372,7 +374,9 @@ export function App() {
             checked={settings.agent.autonomous}
             onChange={(v) => setAgent('autonomous', v)}
           />
-          <CheckField label="Клики через chrome.debugger (CDP)" checked={settings.agent.useDebugger} onChange={(v) => setAgent('useDebugger', v)} />
+          {!import.meta.env.FIREFOX && (
+            <CheckField label="Клики через chrome.debugger (CDP)" checked={settings.agent.useDebugger} onChange={(v) => setAgent('useDebugger', v)} />
+          )}
           <CheckField label="Визуальный курсор" checked={settings.agent.showCursor} onChange={(v) => setAgent('showCursor', v)} />
           <CheckField
             label="Вводить текст по буквам"

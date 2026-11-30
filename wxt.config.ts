@@ -8,18 +8,31 @@ export default defineConfig({
   vite: () => ({
     plugins: [preact()],
   }),
-  manifest: {
+  manifest: ({ browser }) => ({
     name: 'LLM Browser Agent',
     description: 'Агент, управляющий браузером через локальную LLM',
     // Агенту нужен доступ к любым страницам; это же разрешение покрывает
     // запросы к LLM-серверу с адресом из настроек (без CORS-проблем на стороне расширения).
     host_permissions: ['<all_urls>'],
-    // scripting — внедрение content script по требованию, а не во все страницы подряд.
-    // debugger — настоящие (isTrusted) клики и ввод через CDP, в том числе внутри iframe с других сайтов.
-    // offscreen + notifications — звуковой сигнал и уведомление, когда ночью агенту нужно подтверждение.
-    permissions: ['storage', 'sidePanel', 'scripting', 'debugger', 'offscreen', 'notifications'],
+    // Firefox не поддерживает chrome.debugger, sidePanel и offscreen. Для него WXT
+    // автоматически превращает entrypoint sidepanel в sidebar_action.
+    permissions:
+      browser === 'firefox'
+        ? ['storage', 'scripting', 'notifications']
+        : ['storage', 'sidePanel', 'scripting', 'debugger', 'offscreen', 'notifications'],
+    ...(browser === 'firefox'
+      ? {
+          browser_specific_settings: {
+            gecko: {
+              id: 'llm-browser-agent@yapimiu',
+              strict_min_version: '115.0',
+              data_collection_permissions: { required: ['none'] },
+            },
+          },
+        }
+      : {}),
     action: {
       default_title: 'Открыть панель агента',
     },
-  },
+  }),
 });
